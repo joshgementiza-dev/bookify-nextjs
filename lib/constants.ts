@@ -1,36 +1,26 @@
-export const sampleBooks = [
+export const sampleBooks: BookCardProps[] = [
     {
         _id: 1,
         title: 'The Great Gatsby',
         author: 'F. Scott Fitzgerald',
         slug: 'the-great-gatsby',
         description: 'A novel about the American dream and the decadence of the Jazz Age.',
-        coverUrl: 'https://images-na.ssl-images-amazon.com/images/I/81af+MCATTL.jpg',
+        coverUrl: 'https://covers.openlibrary.org/b/isbn/9780743273565-L.jpg',
         createdAt: new Date(),
         updatedAt: new Date(),
-        coverColor: '#F5F5DC',
+        coverColor: '#d4a853',
     },
-    {
-        _id: 2,
-        title: 'To Kill a Mockingbird',
-        author: 'Harper Lee',
-        slug: 'to-kill-a-mockingbird',
-        description: 'A gripping tale of racial injustice and childhood innocence in the American South.',
-        coverUrl: 'https://images-na.ssl-images-amazon.com/images/I/51u+MCATTL.jpg',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        coverColor: '#F5F5DC',
-    },
+
     {
         _id: 3,
-        title: '1984',  
+        title: '1984',
         author: 'George Orwell',
         slug: '1984',
         description: 'A dystopian social science fiction novel and cautionary tale.',
-        coverUrl: 'https://images-na.ssl-images-amazon.com/images/I/51u+MCATTL.jpg',
+        coverUrl: 'https://covers.openlibrary.org/b/isbn/9780451524935-L.jpg',
         createdAt: new Date(),
         updatedAt: new Date(),
-        coverColor: '#F5F5DC',
+        coverColor: '#212a3b',
     },
     {
         _id: 4,
@@ -38,9 +28,9 @@ export const sampleBooks = [
         author: 'Jane Austen',
         slug: 'pride-and-prejudice',
         description: 'A romantic novel of manners set in Georgian England.',
-        coverUrl: 'https://images-na.ssl-images-amazon.com/images/I/51u+MCATTL.jpg',
+        coverUrl: 'https://covers.openlibrary.org/b/isbn/9780141439518-L.jpg',
         createdAt: new Date(),
         updatedAt: new Date(),
-        coverColor: '#F5F5DC',
-    }
+        coverColor: '#c8553d',
+    },
 ]

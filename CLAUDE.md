@@ -27,15 +27,46 @@ npx shadcn add <component-name>
 - **Next.js 16.2.9** (App Router) + **React 19** + **TypeScript** (strict mode)
 - **Tailwind CSS v4** — configured via `@tailwindcss/postcss`, no `tailwind.config.js`; CSS is the source of truth
 - **shadcn/ui** (style: `base-nova`) — components live in `components/ui/`, backed by **@base-ui/react**
+- **Clerk** — auth via `@clerk/nextjs`; `middleware.ts` runs `clerkMiddleware()` on all routes; `ClerkProvider` wraps the app in `app/layout.tsx`
+- **Prettier** — format on save configured in `.vscode/settings.json`; config in `.prettierrc`
 - **lucide-react** for icons
 
 ## Path Aliases
 
 `@/` maps to the project root. Use `@/components`, `@/lib/utils`, `@/components/ui`, `@/lib`, `@/hooks`.
 
+## Architecture
+
+```
+app/
+  layout.tsx           # Root layout — ClerkProvider, Navbar, fonts, metadata
+  (public)/
+    page.tsx           # Home page (/) — HeroSection + book grid
+    add-book/
+      page.tsx         # Add new book form (in progress)
+  globals.css          # All CSS: design tokens, utility classes, Clerk overrides
+components/
+  Navbar.tsx           # Client component — Clerk auth buttons, active-link highlight
+  HeroSection.tsx      # Hero banner with illustration and steps card
+  BookcCard.tsx        # Client component — next/image with coverColor fallback on error
+  ui/                  # shadcn components
+lib/
+  constants.ts         # sampleBooks: BookCardProps[] — Open Library cover URLs
+  utils.ts             # cn() helper (clsx + tailwind-merge)
+types.d.ts             # Global types — BookCardProps interface
+middleware.ts          # Clerk middleware (clerkMiddleware()) — runs on all routes; no routes are gated yet
+public/assets/         # Static images and SVGs
+```
+
+**Route group**: `app/(public)/` is a layout-less route group — pages inside it still render at their natural URL paths (`/`, `/add-book`) but are grouped together without adding a segment to the URL.
+
+**BookcCard** (`components/BookcCard.tsx`) is a `'use client'` component that renders `next/image` and falls back to a solid `coverColor` background div if the image fails to load. Always use it for book cover images.
+
+**Image sources**: Book covers use `covers.openlibrary.org` (which redirects through `archive.org`). Both hostnames are whitelisted in `next.config.ts` under `images.remotePatterns`.
+
 ## Design System
 
-The entire design system is defined in `app/globals.css` as CSS custom properties and Tailwind utility classes. **Do not use hardcoded color values** — reference the variables instead:
+All styles live in `app/globals.css`. **Do not use hardcoded color values** — reference CSS variables:
 
 - Brand/accent: `var(--color-brand)` (#663820 warm brown), `var(--color-brand-hover)`
 - Backgrounds: `var(--bg-primary)`, `var(--bg-secondary)`, `var(--bg-tertiary)`
@@ -44,27 +75,20 @@ The entire design system is defined in `app/globals.css` as CSS custom propertie
 - Borders: `var(--border-subtle)`, `var(--border-medium)`
 - Navbar height: `var(--navbar-height)` (74px)
 
-**Pre-built utility classes** in `globals.css` cover most recurring patterns — check there before writing custom styles. Key groups: `.wrapper`, `.container`, `.navItem`, `.btn-primary`, `.btn-secondary`, `.book-card-*`, `.library-*`, `.vapi-*`, `.transcript-*`, `.voice-selector-*`, `.upload-dropzone-*`.
+**Pre-built utility classes** cover most recurring patterns — check before writing custom styles. Key groups: `.wrapper`, `.container`, `.library-hero-*`, `.library-step-*`, `.book-card-*`, `.btn-primary`, `.btn-secondary`, `.vapi-*`, `.transcript-*`, `.upload-dropzone-*`.
 
-**Fonts**: Geist Sans (`--font-geist-sans`) and Poppins (`--font-poppins`) loaded via `next/font/google` in `layout.tsx`. IBM Plex Serif is used inline for serif headings and brand elements (`font-family: 'IBM Plex Serif', serif`).
+**Fonts**: Geist Sans (`--font-geist-sans`) and Poppins (`--font-poppins`) via `next/font/google`. IBM Plex Serif used inline for serif headings (`font-family: 'IBM Plex Serif', serif`).
 
-Dark mode is supported via the `.dark` class (CSS variables swap in `globals.css`).
+Dark mode via `.dark` class — CSS variables swap automatically in `globals.css`.
 
-## Architecture
+## Clerk Auth
 
-```
-app/
-  layout.tsx       # Root layout — mounts Navbar, loads fonts, sets metadata
-  page.tsx         # Home page (/)
-  globals.css      # All CSS: Tailwind imports, design tokens, utility classes, Clerk overrides
-components/
-  Navbar.tsx       # Client component — active-link highlighting via usePathname
-  ui/              # shadcn components (currently: button.tsx)
-lib/
-  utils.ts         # cn() helper (clsx + tailwind-merge)
-public/assets/     # Static images and SVGs used across the app
-```
+- Sign-in and sign-up open as **modals** (`mode="modal"` on `<SignInButton>` and `<SignUpButton>`)
+- Use `<Show when="signed-in">` / `<Show when="signed-out">` instead of the deprecated `<SignedIn>` / `<SignedOut>`
+- Import auth components from `@clerk/nextjs`; server-side auth from `@clerk/nextjs/server`
+- Clerk UI overrides (`.cl-*` selectors) are already defined in `globals.css`
 
-The Navbar links to `/library` and `/add-book` — those routes are not yet implemented.
+## Planned Features (not yet implemented)
 
-The CSS includes utility classes for Clerk auth UI overrides (`.cl-*`) and VAPI voice-assistant component styling (`.vapi-*`) — these features are planned but not yet wired up.
+- `/library` — book library listing page
+- VAPI voice-assistant integration (CSS utilities already in `globals.css`)
